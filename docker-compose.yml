@@ -19,3 +19,47 @@ services:
       - "5433:5432"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartdoc -d smartdoc"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot job: creates the Qdrant collection if it does not exist yet.
+  qdrant-init:
+    image: curlimages/curl:latest
+    depends_on:
+      - qdrant
+    restart: "no"
+    entrypoint: >
+      sh -c "for i in $$(seq 1 30); do
+      curl -sf http://qdrant:6333/collections && break; sleep 2; done;
+      curl -s -X PUT http://qdrant:6333/collections/smartdoc_documents
+      -H 'Content-Type: application/json'
+      -d '{\"vectors\":{\"size\":1536,\"distance\":\"Cosine\"}}'"
+
+  # Backend + frontend run under the "app" profile so that
+  # `docker compose up -d` still starts only the databases for local development.
+  backend:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant-init:
+        condition: service_completed_successfully
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/smartdoc
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6334
+      OCR_TESSDATA_PATH: /usr/share/tesseract-ocr/5/tessdata
+      OCR_NATIVE_LIBRARY_PATH: ""
+    ports:
+      - "8080:8080"
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    ports:
+      - "5173:80"
