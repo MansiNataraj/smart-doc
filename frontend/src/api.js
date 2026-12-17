@@ -2,7 +2,7 @@
 // from the components means if the backend URL or shape ever
 // changes, this is the only file you need to touch.
 
-const BASE_URL = "http://localhost:8080";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 // Calls POST /documents/ask with the user's question and returns
 // { answer, sources } -- exactly what AnswerResponse looks like on
