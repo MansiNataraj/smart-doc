@@ -1,5 +1,7 @@
 # SmartDoc
 
+[![CI](https://github.com/MansiNataraj/smart-doc/actions/workflows/ci.yml/badge.svg)](https://github.com/MansiNataraj/smart-doc/actions/workflows/ci.yml)
+
 Ask questions about your PDFs. Upload documents, chat with them, and get answers with **citations** that point to the exact document, page and chunk used.
 
 ## Features
