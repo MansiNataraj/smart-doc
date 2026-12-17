@@ -24,3 +24,12 @@ docker compose up -d            # Qdrant + PostgreSQL
 
 cd frontend && npm install && npm run dev   # frontend on :5173
 ```
+
+## Run with Docker
+Runs everything (Qdrant, PostgreSQL, the backend with Tesseract installed, and the frontend). Only an OpenAI key is needed.
+
+```bash
+export OPENAI_API_KEY=sk-...
+docker compose --profile app up --build
+```
+Open http://localhost:5173. The Qdrant collection is created automatically on start.
